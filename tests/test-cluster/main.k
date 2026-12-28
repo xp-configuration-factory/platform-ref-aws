@@ -837,19 +837,16 @@ _allTest = _test("every-parameter", _xr(_all, {
 ] + expected.usages(_all))
 
 # Names, identity and external name come from the id, not from the name of the Cluster. The first test composes the
-# AWSLBController, the second the Oss and the Flux; an observed resource would bring its name along. Neither
-# asserts the AWSLBController's clusterNameSelector.
+# AWSLBController, the second the Oss and the Flux; an observed resource would bring its name along. Only the
+# clusterNameSelector has another name: Crossplane labels what the Cluster composes with the name of the topmost XR.
+# That is the Cluster itself, or in the third test the XR that composes it, whose name the Cluster's own label has.
 _nameTests = [
     _test("id-is-not-the-name", _xr("the-id", {}) | {metadata.name = "the-name"}, [
         _observed(_defaultEks("the-id", "us-west-2"), _isReady, "default")
     ], [
         expected.cluster("the-name", "the-id", ["AWSLBController"])
-        {
-            apiVersion = "aws.platform.upbound.io/v1alpha1"
-            kind = "AWSLBController"
-            metadata = _defaultLbController("the-id", "us-west-2").metadata
-            spec.parameters.helm.providerConfigName = "the-id"
-        }
+        _defaultEks("the-id", "us-west-2") | {metadata.labels = {"crossplane.io/composite" = "the-name"}}
+        expected.lbController("the-id", {clusterNameSelector = _selector("the-name"), **_common("us-west-2")})
     ])
     _test("id-is-not-the-name-all-composed", _xr("the-id", {}) | {metadata.name = "the-name"}, [
         _observed(_defaultLbController("the-id", "us-west-2"), _isReady, "default")
@@ -860,6 +857,16 @@ _nameTests = [
         _defaultOss("the-id")
         _defaultFlux("the-id")
     ] + expected.usages("the-id"))
+    _test("composed-by-another-xr", _xr("the-id", {}) | {
+        metadata.name = "top-abc12"
+        metadata.labels = {"crossplane.io/composite" = "top"}
+    }, [
+        _observed(_defaultEks("the-id", "us-west-2"), _isReady, "default")
+    ], [
+        expected.cluster("top-abc12", "the-id", ["AWSLBController"])
+        _defaultEks("the-id", "us-west-2") | {metadata.labels = {"crossplane.io/composite" = "top"}}
+        expected.lbController("the-id", {clusterNameSelector = _selector("top"), **_common("us-west-2")})
+    ])
 ]
 
 # What is left out, and empty values.

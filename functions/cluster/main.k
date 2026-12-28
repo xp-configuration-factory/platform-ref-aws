@@ -131,11 +131,11 @@ _items = [
                         providerConfigName = params.id
                     }
                     region = params.region
+                    # Crossplane labels what this XR composes, down to the EKS cluster, with the name of the topmost
+                    # XR. This XR has the same label; without it, as in a render, it is the topmost itself
                     clusterNameSelector = {
                         matchLabels = {
-                            "crossplane.io/claim-name" = params.id
-                        } if oxr.spec?.claimRef?.name else {
-                            "crossplane.io/composite" = params.id
+                            "crossplane.io/composite" = oxr.metadata?.labels?["crossplane.io/composite"] or oxr.metadata.name
                         }
                     }
                     # Pass VPC ID if available to avoid EC2 metadata discovery
