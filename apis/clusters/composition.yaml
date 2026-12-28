@@ -3,7 +3,6 @@ kind: Composition
 metadata:
   name: clusters.aws.platformref.upbound.io
 spec:
-  writeConnectionSecretsToNamespace: crossplane-system
   compositeTypeRef:
     apiVersion: aws.platformref.upbound.io/v1alpha1
     kind: Cluster
