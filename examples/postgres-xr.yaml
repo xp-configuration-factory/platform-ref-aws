@@ -1,3 +1,5 @@
+# The connection details are written to the Secret platform-ref-aws-db-postgres-sql
+# ("<SQLInstance name>-sql") in the SQLInstance's namespace.
 apiVersion: aws.platform.upbound.io/v1alpha1
 kind: SQLInstance
 metadata:
@@ -7,16 +9,13 @@ spec:
   parameters:
     region: us-west-2
     engine: postgres
-    engineVersion: "13.7"
+    engineVersion: "18"
     storageGB: 5
     passwordSecretRef:
-      namespace: default
       name: psqlsecret
       key: password
     networkRef:
       id: platform-ref-aws
-  writeConnectionSecretToRef:
-    name: platform-ref-aws-db-conn-postgres
 ---
 apiVersion: v1
 data:
