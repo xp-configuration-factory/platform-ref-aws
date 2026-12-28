@@ -79,7 +79,6 @@ spec:
                         default: t3.small
                     required:
                     - count
-                    - instanceType
                   operators:
                     description: Configuration for operators.
                     type: object
@@ -99,8 +98,6 @@ spec:
                             description: flux helm-chart version to run.
                             type: string
                             default: "2.10.6"
-                        required:
-                        - version
                       fluxSync:
                         description: Configuration for the Flux Sync Helm-Chart.
                         type: object
@@ -109,8 +106,6 @@ spec:
                             description: flux sync helm-chart version to run.
                             type: string
                             default: "1.7.2"
-                        required:
-                        - version
                       prometheus:
                         description: Configuration for the Prometheus Helm-Chart.
                         type: object
@@ -119,8 +114,6 @@ spec:
                             description: prometheus helm-chart version to run.
                             type: string
                             default: "52.1.0"
-                        required:
-                        - version
                   gitops:
                     description: GitOps configure gitops system
                     type: object
@@ -165,20 +158,14 @@ spec:
                                   \"refs/merge-requests/1/head\""
                                 type: string
                         required:
-                        - interval
-                        - timeout
                         - url
-                        - path
                         - ref
                     required:
                     - git
                 required:
-                - managementPolicies
                 - gitops
                 - id
                 - nodes
-                - operators
-                - providerConfigName
                 - region
             required:
             - parameters
