@@ -194,3 +194,8 @@ cluster = lambda name: str, id: str, gated: [str] -> {str:} {
         ]
     }
 }
+
+# The status of the Cluster has these fields, the conditions, and no others.
+status = lambda fields: {str:} -> {str:} {
+    fields | {"(sort(keys(@)))" = sorted(["conditions"] + [key for key in fields])}
+}

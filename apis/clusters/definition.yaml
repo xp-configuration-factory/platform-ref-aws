@@ -27,7 +27,7 @@ spec:
                 properties:
                   clusterName:
                     type: string
-                    description: The name of the cluster on the cloud platform.
+                    description: Has no effect. The name of the EKS cluster is generated; status.clusterName has it.
                   id:
                     type: string
                     description: ID of this Cluster that other objects will use to refer to it.
@@ -126,6 +126,7 @@ spec:
                     type: object
                     properties:
                       git:
+                        description: The Git repository that Flux syncs to the cluster.
                         type: object
                         properties:
                           interval:
@@ -147,6 +148,8 @@ spec:
                             pattern: ^(http|https|ssh)://.*$
                             type: string
                           path:
+                            description: Path of the directory in the Git repository that Flux applies to the
+                              cluster, from the root of the repository. The default is the root itself.
                             type: string
                             default: "/"
                           ref:
@@ -183,10 +186,16 @@ spec:
             type: object
             properties:
               clusterName:
+                description: Name of the EKS cluster in AWS. It is generated and isn't spec.parameters.clusterName.
+                  Empty until the name is known.
                 type: string
               subnetIds:
+                description: AWS IDs (subnet-...) of the subnets of the cluster's network, public and private. It
+                  holds those created so far and is empty until the first one exists.
                 type: array
                 items:
                   type: string
               oidcProvider:
+                description: URL of the EKS cluster's OIDC issuer, with https://. An IAM trust policy needs it
+                  without https://. Empty until AWS has reported it.
                 type: string

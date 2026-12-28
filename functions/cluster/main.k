@@ -368,4 +368,21 @@ _items = [
     }
 ]
 
-items = _items
+# The status: what the EKS and the Network report. Until they have a value they report null, an empty string or an empty
+# list; the field is left out then, since the API server refuses a null
+_eksStatus = _ocds?["EKS"]?.Resource?.status?.eks
+_observedSubnetIds = _ocds?["Network"]?.Resource?.status?.subnetIds
+
+_status = {
+    if _eksStatus?.clusterName:
+        clusterName = _eksStatus.clusterName
+    if _observedSubnetIds:
+        subnetIds = _observedSubnetIds
+    if _eksStatus?.oidcIssuerUrl:
+        oidcProvider = _eksStatus.oidcIssuerUrl
+}
+
+# Merged into the desired XR, so what an earlier step of the pipeline wrote to it stays
+_xr = [_dxr | {status: _status}] if _status else []
+
+items = _items + _xr

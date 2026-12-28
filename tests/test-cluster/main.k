@@ -715,7 +715,8 @@ _gateTests = [
     _test("gate-" + gate.name, _xr(_gate, {region = gate.region}), [
         _observed(_byKind(_gate, gate.region)[kind], status, "default") for kind, status in gate.observed
     ], [
-        expected.cluster(_gate, _gate, gate.composed)
+        # Neither the EKS nor the Network has reported anything
+        expected.cluster(_gate, _gate, gate.composed) | {status = expected.status({})}
         _defaultNetwork(_gate, gate.region)
         _defaultEks(_gate, gate.region) | _deletionOrdering
     ] + expected.usages(_gate) + [_byKind(_gate, gate.region)[kind] for kind in gate.composed])
@@ -968,4 +969,48 @@ _regionTests = [
     for unlisted in ["eu-west-3", "sa-east-1"]
 ]
 
-items = _items + _gateTests + _readinessTests + _vpcTests + [_allTest] + _nameTests + _edgeTests + _labelTests + _regionTests
+# The status: what the EKS and the Network report, whether they are ready or not. Until they have a value they report null,
+# an empty string or an empty list, and the Cluster leaves the field out.
+_status = "status"
+
+_statusTest = lambda name: str, eks: {str:}, network: {str:}, status: {str:} -> any {
+    _test("status-" + name, _xr(_status, {clusterName = "ignored"}), [
+        _observed(_defaultEks(_status, "us-west-2"), {eks = eks, **_notReady}, "default")
+        _observed(_defaultNetwork(_status, "us-west-2"), {**network, **_notReady}, "default")
+    ], [
+        expected.cluster(_status, _status, []) | {status = expected.status(status)}
+    ])
+}
+
+_statusTests = [
+    _statusTest("reported", {
+        clusterName = "status-1a2b3c4d5e6f"
+        clusterArn = "arn:aws:eks:us-west-2:123456789012:cluster/status-1a2b3c4d5e6f"
+        oidcIssuerUrl = "https://oidc.eks.us-west-2.amazonaws.com/id/0123456789ABCDEF"
+    }, {
+        subnetIds = ["subnet-0a", "subnet-0b", "subnet-0c", "subnet-0d"]
+        publicSubnetIds = ["subnet-0a", "subnet-0b"]
+        privateSubnetIds = ["subnet-0c", "subnet-0d"]
+    }, {
+        clusterName = "status-1a2b3c4d5e6f"
+        oidcProvider = "https://oidc.eks.us-west-2.amazonaws.com/id/0123456789ABCDEF"
+        subnetIds = ["subnet-0a", "subnet-0b", "subnet-0c", "subnet-0d"]
+    })
+    _statusTest("partly-reported", {
+        clusterName = "status-1a2b3c4d5e6f"
+        oidcIssuerUrl = ""
+    }, {
+        subnetIds = ["subnet-0b"]
+    }, {
+        clusterName = "status-1a2b3c4d5e6f"
+        subnetIds = ["subnet-0b"]
+    })
+    _statusTest("nothing-reported", {
+        clusterName = None
+        oidcIssuerUrl = ""
+    }, {
+        subnetIds = []
+    }, {})
+]
+
+items = _items + _gateTests + _readinessTests + _vpcTests + [_allTest] + _nameTests + _edgeTests + _labelTests + _regionTests + _statusTests
