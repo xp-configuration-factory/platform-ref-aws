@@ -20,8 +20,8 @@ _metadata = lambda key: str, name: str -> {str:} {
     }
 }
 
-# The zones of the subnets in each region that the function lists. With another zone, the subnets of a running Cluster
-# would be replaced.
+# The zones of the subnets in each region that the function lists, and in two that it doesn't. With another zone, the
+# subnets of a running Cluster would be replaced.
 _zones = {
     "us-east-1" = ["us-east-1a", "us-east-1b"]
     "us-east-2" = ["us-east-2a", "us-east-2b"]
@@ -34,6 +34,9 @@ _zones = {
     "ap-southeast-2" = ["ap-southeast-2a", "ap-southeast-2b"]
     "ap-northeast-1" = ["ap-northeast-1a", "ap-northeast-1c"]
     "ca-central-1" = ["ca-central-1a", "ca-central-1b"]
+    # Not listed in the function
+    "eu-west-3" = ["eu-west-3a", "eu-west-3b"]
+    "sa-east-1" = ["sa-east-1a", "sa-east-1b"]
 }
 
 _subnet = lambda zone: str, access: str, cidrBlock: str -> {str:} {

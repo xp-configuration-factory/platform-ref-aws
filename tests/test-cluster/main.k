@@ -958,4 +958,14 @@ _labelTests = [
     ])
 ]
 
-items = _items + _gateTests + _readinessTests + _vpcTests + [_allTest] + _nameTests + _edgeTests + _labelTests
+# In a region that the function doesn't list, the subnets are in the zones a and b of that region.
+_region = "region"
+
+_regionTests = [
+    _test("unlisted-region-" + unlisted, _xr(_region, {region = unlisted}), [], [
+        _defaultNetwork(_region, unlisted)
+    ])
+    for unlisted in ["eu-west-3", "sa-east-1"]
+]
+
+items = _items + _gateTests + _readinessTests + _vpcTests + [_allTest] + _nameTests + _edgeTests + _labelTests + _regionTests

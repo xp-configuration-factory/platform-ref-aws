@@ -41,7 +41,8 @@ _isLbControllerReady = len(_lbControllerReadyCondition) > 0
 _ossExists = "Oss" in _ocds
 _fluxExists = "Flux" in _ocds
 
-# Generate region-specific availability zones for subnets
+# The availability zones of the subnets. Don't change an entry: another zone replaces the subnets of a running cluster.
+# A region that isn't listed gets its zones a and b; add one here only if it lacks either
 _regionAzMap = {
     "us-east-1": ["us-east-1a", "us-east-1b"]
     "us-east-2": ["us-east-2a", "us-east-2b"]
@@ -56,7 +57,7 @@ _regionAzMap = {
     "ca-central-1": ["ca-central-1a", "ca-central-1b"]
 }
 
-_availabilityZones = _regionAzMap[params.region] if params.region in _regionAzMap else ["us-west-2a", "us-west-2b"]
+_availabilityZones = _regionAzMap[params.region] if params.region in _regionAzMap else [params.region + "a", params.region + "b"]
 
 # Generate subnets configuration based on the region's availability zones
 _regionSpecificSubnets = [
