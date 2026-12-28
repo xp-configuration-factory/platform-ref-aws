@@ -101,8 +101,10 @@ _items = [
     awsplatformv1alpha1.EKS {
         metadata: _metadata("EKS") | {
             name = params.id + "-eks"
+            # The AWSLBController composes a Usage that finds the EKS only by this label, and isn't ready while it finds
+            # none. So the EKS always has it, whatever the labels of the XR
             labels: {
-                "platform.upbound.io/deletion-ordering" = oxr.metadata?.labels?["platform.upbound.io/deletion-ordering"]
+                "platform.upbound.io/deletion-ordering" = "enabled"
             }
             annotations: {
                 "crossplane.io/external-name" = params.id

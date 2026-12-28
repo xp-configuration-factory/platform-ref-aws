@@ -634,7 +634,8 @@ _defaultNetwork = lambda id: str, region: str -> {str:} {
     expected.network(id, _common(region))
 }
 
-# Without the label platform.upbound.io/deletion-ordering, which depends on that of the Cluster.
+# Without the label platform.upbound.io/deletion-ordering, which the tests of the gates, of every parameter and of the
+# label itself add.
 _defaultEks = lambda id: str, region: str -> {str:} {
     expected.eks(id, {
         version = "1.32"
@@ -934,4 +935,27 @@ _edgeTests = [
     ])
 ]
 
-items = _items + _gateTests + _readinessTests + _vpcTests + [_allTest] + _nameTests + _edgeTests
+# The AWSLBController composes a Usage that finds the EKS only by the label platform.upbound.io/deletion-ordering: enabled,
+# and isn't ready while it finds none. So the EKS always has it, whatever the labels of the Cluster.
+_label = "label"
+
+_labelTests = [
+    _test("without-deletion-ordering-label", {
+        **_xr(_label, {})
+        metadata = {name = _label, namespace = "default"}
+    }, [], [
+        _defaultEks(_label, "us-west-2") | _deletionOrdering
+    ])
+    _test("other-deletion-ordering-label", {
+        **_xr(_label, {})
+        metadata = {
+            name = _label
+            namespace = "default"
+            labels = {"platform.upbound.io/deletion-ordering" = "disabled"}
+        }
+    }, [], [
+        _defaultEks(_label, "us-west-2") | _deletionOrdering
+    ])
+]
+
+items = _items + _gateTests + _readinessTests + _vpcTests + [_allTest] + _nameTests + _edgeTests + _labelTests
