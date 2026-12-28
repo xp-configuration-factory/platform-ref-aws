@@ -159,7 +159,7 @@ _items = [
                 }
             ]
             skipDelete: False
-            timeoutSeconds: 7200
+            timeoutSeconds: 4500
         }
     }
 ]
