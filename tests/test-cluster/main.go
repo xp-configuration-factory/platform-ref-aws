@@ -45,6 +45,7 @@ func example() testCase {
 		id     = "platform-ref-aws"
 		region = "us-west-2"
 		url    = "https://github.com/upbound/platform-ref-aws/"
+		path   = "./tests/fixtures/flux-sync"
 	)
 	xr := cluster(id, id, "AWSLBController", "Flux", "Oss")
 	xr["spec"].(object)["parameters"] = object{
@@ -63,7 +64,7 @@ func example() testCase {
 			"interval": "5m0s",
 			"timeout":  "60s",
 			"url":      url,
-			"path":     "/",
+			"path":     path,
 			"ref":      object{"name": "refs/heads/main"},
 		}},
 	}
@@ -71,10 +72,12 @@ func example() testCase {
 		"clusterNameSelector": clusterNameSelector(id),
 		"vpcId":               "vpc-test123",
 	}))
+	source := defaultSource(url, object{"name": "refs/heads/main"})
+	source["git"].(object)["path"] = path
 	gitops := flux(id, object{
 		"managementPolicies": []string{"*"},
 		"operators":          defaultFluxOperators(),
-		"source":             defaultSource(url, object{"name": "refs/heads/main"}),
+		"source":             source,
 	})
 	return testCase{
 		name:   "test-cluster",

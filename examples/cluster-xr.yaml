@@ -26,6 +26,6 @@ spec:
         interval: "5m0s"
         timeout: "60s"
         url: https://github.com/upbound/platform-ref-aws/
-        path: "/"
+        path: "./tests/fixtures/flux-sync"
         ref:
           name: refs/heads/main
